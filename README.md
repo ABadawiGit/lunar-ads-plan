@@ -1,6 +1,6 @@
-# LUNAR — Plans Archive
+# LUNAR Plan Board
 
-A password-protected archive of LUNAR's ad plans, with one tab per date.
+The board of LUNAR's social media and ad plans, prepared by Ahmed Badawi (media buyer). Password-protected, one entry per date.
 
 **Live:** https://abadawigit.github.io/lunar-ads-plan/
 
