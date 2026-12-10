@@ -1,6 +1,6 @@
-# LUNAR — Ad Campaign Proposal
+# LUNAR — First Ad Plan
 
-An animated web presentation of LUNAR's ad campaign proposal: a reel ad on Instagram that brings orders through messages, in Arabic.
+An animated web presentation of LUNAR's first ad plan: a reel ad on Instagram that brings orders through messages, in Arabic.
 
 **Live:** https://abadawigit.github.io/lunar-ads-plan/
 
