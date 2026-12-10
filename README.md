@@ -1,6 +1,6 @@
 # LUNAR — Ad Campaign Proposal
 
-An animated web presentation of LUNAR's ad campaign proposal: the Black Friday offer on Instagram, in Arabic.
+An animated web presentation of LUNAR's ad campaign proposal: a reel ad on Instagram that brings orders through messages, in Arabic.
 
 **Live:** https://abadawigit.github.io/lunar-ads-plan/
 
