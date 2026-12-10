@@ -13,5 +13,6 @@ Built by Ahmed Badawi.
 
 ## Themes
 
-- `index.html` — the main page, in a silver jewelry theme (pearl white, brushed silver, serif type)
-- `themes/moon.html` — the earlier dark navy and gold "moon" theme, kept for reuse: https://abadawigit.github.io/lunar-ads-plan/themes/moon.html
+- `index.html` — the main page: dark onyx and lapis, silver with faience turquoise, Egyptian-Islamic ornament (8-point star lattice, lotus medallion, ornamented frame)
+- `themes/pearl.html` — the light pearl and brushed-silver version: https://abadawigit.github.io/lunar-ads-plan/themes/pearl.html
+- `themes/moon.html` — the earlier dark navy and gold "moon" theme: https://abadawigit.github.io/lunar-ads-plan/themes/moon.html
