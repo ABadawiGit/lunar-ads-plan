@@ -1,18 +1,12 @@
-# LUNAR — First Ad Plan
+# LUNAR — Plans Archive
 
-An animated web presentation of LUNAR's first ad plan: a reel ad on Instagram that brings orders through messages, in Arabic.
+A password-protected archive of LUNAR's ad plans, with one tab per date.
 
 **Live:** https://abadawigit.github.io/lunar-ads-plan/
 
-- 5 slides: the proposal, the campaign and target audience, budget and test length, how results are measured, and the content with its backup plan
-- Interactive: a budget switch (5 days / 3 days) and a cost-per-order calculator
-- Navigate with the arrow keys, by swiping on a phone, or with the dots at the bottom
-- One self-contained `index.html`; no build step
+- Every plan is encrypted (AES-256-GCM, key derived from the password with PBKDF2-SHA256) and stored in `vault.json`. Without the password the files in this repo can't be read.
+- Pick a date from the tabs at the top; plans with more than one design show a design switch.
+- A plan opens straight from the link with its date, e.g. `#2026-12-10`.
+- "Remember me" keeps you signed in on that device; the lock button signs out.
 
 Built by Ahmed Badawi.
-
-## Themes
-
-- `index.html` — the main page: dark onyx and lapis, silver with faience turquoise, Egyptian-Islamic ornament (8-point star lattice, lotus medallion, ornamented frame)
-- `themes/pearl.html` — the light pearl and brushed-silver version: https://abadawigit.github.io/lunar-ads-plan/themes/pearl.html
-- `themes/moon.html` — the earlier dark navy and gold "moon" theme: https://abadawigit.github.io/lunar-ads-plan/themes/moon.html
