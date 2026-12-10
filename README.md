@@ -1,12 +1,11 @@
-# LUNAR Silver — Ad Script
+# LUNAR — Ad Campaign Proposal
 
-An animated web presentation of the ad script for LUNAR Silver's first paid ad, in Egyptian Arabic.
+An animated web presentation of LUNAR's ad campaign proposal: the Black Friday offer on Instagram, in Arabic.
 
 **Live:** https://abadawigit.github.io/lunar-ads-plan/
 
-- 10 slides: the idea, a scene-by-scene script, the ready-to-paste ad copy, where the ad sends people, the static-image alternative, targeting, the test plan, the pre-launch checklist and what the test should answer
-- Script preview: a phone mockup plays the 30-second ad scene by scene, synced with the script list
-- Copy buttons for the primary text, headline and image copy; a clickable pre-launch checklist
+- 5 slides: the proposal, the campaign and target audience, budget and test length, how results are measured, and the content with its backup plan
+- Interactive: a budget switch (5 days / 3 days) and a cost-per-order calculator
 - Navigate with the arrow keys, by swiping on a phone, or with the dots at the bottom
 - One self-contained `index.html`; no build step
 
