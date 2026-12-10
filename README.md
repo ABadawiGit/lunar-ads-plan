@@ -10,3 +10,8 @@ An animated web presentation of LUNAR's first ad plan: a reel ad on Instagram th
 - One self-contained `index.html`; no build step
 
 Built by Ahmed Badawi.
+
+## Themes
+
+- `index.html` — the main page, in a silver jewelry theme (pearl white, brushed silver, serif type)
+- `themes/moon.html` — the earlier dark navy and gold "moon" theme, kept for reuse: https://abadawigit.github.io/lunar-ads-plan/themes/moon.html
