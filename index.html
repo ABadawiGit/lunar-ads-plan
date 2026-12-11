@@ -190,33 +190,8 @@ async function unlock(pw,remember){
   key=await derive(pw);
   try{ if(dec.decode(await open(vault.check))!=='LUNAR-OK')throw 0; }catch(e){ key=null; throw new Error('bad'); }
   manifest=JSON.parse(dec.decode(await open(vault.manifest)));
-  await loadPatches();
   try{ (remember?localStorage:sessionStorage).setItem(SKEY,pw); }catch(e){}
   showApp();
-}
-// encrypted plan updates: each has its own data key, wrapped with the board key
-let patches={files:{},archive:[]};
-async function loadPatches(){
-  patches={files:{},archive:[]};
-  for(const p of (vault.patches||[])){
-    if(!p.key||!p.data)continue;
-    try{
-      const k=await crypto.subtle.importKey('raw',await open(p.key),'AES-GCM',false,['decrypt']);
-      const d=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(p.data.iv)},k,b64(p.data.ct))));
-      (d.archive||[]).forEach(x=>patches.archive.push(x));
-      Object.entries(d.files||{}).forEach(([fk,f])=>(patches.files[fk]=patches.files[fk]||[]).push(f));
-    }catch(e){console.warn('update skipped',p.id)}
-  }
-  if(patches.archive.length){
-    manifest.archived=(manifest.archived||[]).concat(manifest.plans.filter(x=>patches.archive.includes(x.date)));
-    manifest.plans=manifest.plans.filter(x=>!patches.archive.includes(x.date));
-  }
-}
-function applyFilePatches(fk,bytes){
-  const list=patches.files[fk];if(!list)return bytes;
-  let html=dec.decode(bytes);
-  for(const f of list){try{const r=new Function('return '+f.js)()(html,f.imgs||{});if(r&&r.html)html=r.html}catch(e){console.warn('update failed',e)}}
-  return enc.encode(html);
 }
 function lock(){
   try{localStorage.removeItem(SKEY);sessionStorage.removeItem(SKEY);}catch(e){}
@@ -253,7 +228,7 @@ async function pick(date,viewId){
   const view=plan.views.find(v=>v.id===viewId)||plan.views[0];
   cur={plan,view};renderList();
   history.replaceState(null,'','#'+date+(view.id!==plan.views[0].id?'/'+view.id:''));
-  const html=applyFilePatches(view.key,await open(vault.files[view.key]));
+  const html=await open(vault.files[view.key]);
   if(blobUrl)URL.revokeObjectURL(blobUrl);
   blobUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const st=$('stage');const old=st.querySelector('iframe');
