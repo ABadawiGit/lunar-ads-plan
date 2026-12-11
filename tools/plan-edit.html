@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LUNAR Plan Board · Edit tool</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#0B0E16;color:#EEF0F4;max-width:520px;margin:0 auto;padding:28px 18px;line-height:1.7}
+h1{font-size:20px}h2{font-size:16px;margin-top:28px;color:#4CC3B5}
+p,li{color:#B2B9C7;font-size:14px}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:4px;border:1px solid #343D57;background:#121726;color:#EEF0F4}
+input[type=password]{direction:ltr;text-align:center}
+button{background:#DCE0E6;color:#0B0E16;font-weight:600;cursor:pointer}
+button[disabled]{opacity:.5}
+#msg{min-height:24px;font-size:14px}.ok{color:#4CC3B5}.bad{color:#E0907E}
+</style>
+</head>
+<body>
+<h1>LUNAR Plan Board · أداة التعديل</h1>
+<p>كلمة المرور تُكتب هنا فقط ولا تُرسل لأي مكان؛ فك التشفير وإعادته يتمان داخل المتصفح.</p>
+<input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+<p>ملف vault.json (اختياري، وإلا يُحمَّل من الموقع):</p>
+<input id="vaultFile" type="file" accept=".json,application/json">
+
+<h2>١. تصدير الخطط للتعديل</h2>
+<p>ينزّل ملف <b>lunar-plans-export.json</b> بالخطط مفكوكة التشفير. أرسله لـ Claude في المحادثة، ولا ترفعه على GitHub.</p>
+<button id="exp">تصدير</button>
+
+<h2>٢. إعادة التشفير بعد التعديل</h2>
+<p>اختر ملف <b>lunar-plans-edited.json</b> الذي أرسله Claude، فينزّل <b>vault.json</b> جديد مشفّر بنفس كلمة المرور.</p>
+<input id="edited" type="file" accept=".json,application/json">
+<button id="seal">تشفير وتنزيل vault.json</button>
+<div id="msg" role="alert"></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const tob64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const say=(t,c)=>{$('msg').textContent=t;$('msg').className=c||''};
+const fileText=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsText(f)});
+
+async function getVault(){
+  const f=$('vaultFile').files[0];
+  if(f)return JSON.parse(await fileText(f));
+  const r=await fetch('../vault.json?'+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('تعذّر تحميل vault.json، اختره من الجهاز.');
+  return r.json();
+}
+async function keyFor(vault){
+  const pw=$('pw').value;if(!pw)throw new Error('اكتب كلمة المرور.');
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(vault.salt),iterations:vault.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  let ok=false;try{ok=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(vault.check.iv)},key,b64(vault.check.ct)))==='LUNAR-OK'}catch(e){}
+  if(!ok)throw new Error('كلمة المرور غير صحيحة.');
+  return key;
+}
+const open=async(key,box)=>dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},key,b64(box.ct)));
+async function seal(key,text){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(text)));
+  return {iv:tob64(iv),ct:tob64(ct)};
+}
+function download(name,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+async function run(btn,fn){
+  btn.disabled=true;say('جارٍ العمل…');
+  try{await fn()}catch(e){say(e.message||String(e),'bad')}finally{btn.disabled=false}
+}
+
+$('exp').onclick=()=>run($('exp'),async()=>{
+  const vault=await getVault(),key=await keyFor(vault);
+  const out={format:'lunar-plans-export',v:1,manifest:JSON.parse(await open(key,vault.manifest)),files:{}};
+  for(const k of Object.keys(vault.files))out.files[k]=await open(key,vault.files[k]);
+  download('lunar-plans-export.json',JSON.stringify(out));
+  say('تم التنزيل: lunar-plans-export.json','ok');
+});
+
+$('seal').onclick=()=>run($('seal'),async()=>{
+  const f=$('edited').files[0];if(!f)throw new Error('اختر ملف lunar-plans-edited.json أولاً.');
+  const ed=JSON.parse(await fileText(f));
+  if(ed.format!=='lunar-plans-export'||!ed.manifest||!ed.files)throw new Error('الملف ليس ملف خطط صالح.');
+  const vault=await getVault(),key=await keyFor(vault);
+  const keep=new Set(ed.keep||[]); // entries to carry over unchanged (still encrypted)
+  const files={};
+  for(const k of Object.keys(vault.files))if(keep.has(k))files[k]=vault.files[k];
+  for(const [k,html] of Object.entries(ed.files))files[k]=await seal(key,html);
+  for(const p of ed.manifest.plans)for(const v of p.views)if(!files[v.key])throw new Error('ملف ناقص: '+v.key);
+  const nv={v:vault.v,kdf:vault.kdf,iter:vault.iter,salt:vault.salt,check:vault.check,manifest:await seal(key,JSON.stringify(ed.manifest)),files};
+  download('vault.json',JSON.stringify(nv));
+  say('تم التنزيل: vault.json — ارفعه مكان الملف القديم في المستودع.','ok');
+});
+})();
+</script>
+</body>
+</html>
