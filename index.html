@@ -170,6 +170,8 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const enc=new TextEncoder(),dec=new TextDecoder();
 let vault=null,key=null,manifest=null,cur={plan:null,view:null},blobUrl=null;
 const SKEY='lunar-vault-pass';
+const HIDDEN=['2026-12-09'],DEFAULT_PLAN='2026-12-10'; // hidden from the list, still in vault.json
+const listed=()=>manifest.plans.filter(p=>!HIDDEN.includes(p.date));
 
 async function loadVault(){
   if(vault)return vault;
@@ -200,20 +202,20 @@ function lock(){
 
 function showApp(){
   $('gate').classList.add('gone');$('app').classList.add('on');
-  $('count').textContent=manifest.plans.length+' خطط';
+  $('count').textContent=listed().length+' خطط';
   const h=decodeURIComponent(location.hash.slice(1)).split('/');
-  const p=manifest.plans.find(x=>x.date===h[0])||manifest.plans[0];
+  const p=manifest.plans.find(x=>x.date===h[0])||manifest.plans.find(x=>x.date===DEFAULT_PLAN)||listed()[0];
   pick(p.date,h[1]);
 }
 function renderList(){
   const list=$('list');list.innerHTML='';
   const groups=manifest.groups||[{id:'all',name:'الخطط'}];
   groups.forEach(g=>{
-    const plans=manifest.plans.filter(p=>(p.group||'all')===g.id);if(!plans.length)return;
+    const plans=listed().filter(p=>(p.group||'all')===g.id);if(!plans.length)return;
     const hd=document.createElement('div');hd.className='ghead'+(g.id==='old'?' old':'');hd.textContent=g.name;list.appendChild(hd);
     plans.forEach(p=>{
       const it=document.createElement('button');it.className='item'+(g.id==='old'?' old':'')+(cur.plan===p?' on':'');it.dataset.date=p.date;
-      it.innerHTML=`<span class="d">${p.day}</span><span class="m"><b>${p.title}</b><span>${p.month}</span></span>${p===manifest.plans[0]?'<span class="new">الأحدث</span>':''}`;
+      it.innerHTML=`<span class="d">${p.day}</span><span class="m"><b>${p.title}</b><span>${p.month}</span></span>${p===listed()[0]?'<span class="new">الأحدث</span>':''}`;
       it.onclick=()=>{pick(p.date);$('app').classList.remove('open')};list.appendChild(it);
       if(cur.plan===p&&p.views.length>1){
         const vs=document.createElement('div');vs.className='views';
