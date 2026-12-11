@@ -81,6 +81,9 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--bo
 .item.on::before{content:"";position:absolute;inset-block:10px;right:-1px;width:2px;background:linear-gradient(var(--lapis),var(--turq))}
 .item.on .d{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
 .item.old:not(.on){opacity:.72}
+.item .arch{position:absolute;top:8px;left:10px;font-size:10px;font-weight:600;color:var(--champ);border:1px solid rgba(220,197,154,.45);background:rgba(220,197,154,.08);padding:0 7px;border-radius:99px}
+.varch{font-size:10px;opacity:.75}
+.archnote{position:absolute;bottom:22px;left:22px;z-index:5;font-size:12px;font-weight:600;color:var(--champ);background:rgba(11,14,22,.82);border:1px solid rgba(220,197,154,.45);padding:5px 14px;border-radius:99px;pointer-events:none;backdrop-filter:blur(8px)}
 .item .new{position:absolute;top:8px;left:10px;font-size:10px;font-weight:600;color:#0B0E16;background:var(--turq);padding:1px 7px;border-radius:99px}
 .views{display:flex;gap:4px;border:1px solid var(--line2);border-radius:99px;padding:3px;margin:2px 4px 12px 4px}
 .views button{all:unset;cursor:pointer;flex:1;text-align:center;font-size:12px;padding:6px 8px;border-radius:99px;color:var(--soft)}
@@ -170,7 +173,7 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const enc=new TextEncoder(),dec=new TextDecoder();
 let vault=null,key=null,manifest=null,cur={plan:null,view:null},blobUrl=null;
 const SKEY='lunar-vault-pass';
-const HIDDEN=['2026-12-09'],DEFAULT_PLAN='2026-12-10'; // hidden from the list, still in vault.json
+const HIDDEN=[],DEFAULT_PLAN='2026-12-10'; // archived plans stay listed, marked «مؤرشفة»
 const listed=()=>manifest.plans.filter(p=>!HIDDEN.includes(p.date));
 
 async function loadVault(){
@@ -215,11 +218,11 @@ function renderList(){
     const hd=document.createElement('div');hd.className='ghead'+(g.id==='old'?' old':'');hd.textContent=g.name;list.appendChild(hd);
     plans.forEach(p=>{
       const it=document.createElement('button');it.className='item'+(g.id==='old'?' old':'')+(cur.plan===p?' on':'');it.dataset.date=p.date;
-      it.innerHTML=`<span class="d">${p.day}</span><span class="m"><b>${p.title}</b><span>${p.month}</span></span>${p===listed()[0]?'<span class="new">الأحدث</span>':''}`;
+      it.innerHTML=`<span class="d">${p.day}</span><span class="m"><b>${p.title}</b><span>${p.month}</span></span>${p.archived?'<span class="arch">مؤرشفة</span>':(p===listed()[0]?'<span class="new">الأحدث</span>':'')}`;
       it.onclick=()=>{pick(p.date);$('app').classList.remove('open')};list.appendChild(it);
       if(cur.plan===p&&p.views.length>1){
         const vs=document.createElement('div');vs.className='views';
-        p.views.forEach(v=>{const b=document.createElement('button');b.textContent=v.name;b.className=v===cur.view?'on':'';b.onclick=()=>pick(p.date,v.id);vs.appendChild(b)});
+        p.views.forEach(v=>{const b=document.createElement('button');b.innerHTML=v.name+(v.archived?' <small class="varch">مؤرشف</small>':'');b.className=v===cur.view?'on':'';b.onclick=()=>pick(p.date,v.id);vs.appendChild(b)});
         list.appendChild(vs);
       }
     });
@@ -237,6 +240,8 @@ async function pick(date,viewId){
   const f=document.createElement('iframe');f.title=plan.title;f.src=blobUrl;
   f.onload=()=>{f.classList.add('ready');if(old)setTimeout(()=>old.remove(),600);try{f.contentWindow.focus()}catch(e){}};
   st.appendChild(f);
+  let n=st.querySelector('.archnote');
+  if(plan.archived||view.archived){if(!n){n=document.createElement('div');n.className='archnote';st.appendChild(n)}n.textContent=plan.archived?'خطة مؤرشفة · للرجوع فقط، مش مستخدمة':'تصميم مؤرشف · للرجوع فقط';}else if(n)n.remove();
 }
 $('toggle').onclick=()=>{const a=$('app');if(matchMedia('(max-width:860px)').matches)a.classList.toggle('open');else a.classList.toggle('collapsed')};
 $('scrim').onclick=()=>$('app').classList.remove('open');
