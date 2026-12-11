@@ -45,9 +45,10 @@ const fileText=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok
 async function getVault(){
   const f=$('vaultFile').files[0];
   if(f)return JSON.parse(await fileText(f));
-  const r=await fetch('../vault.json?'+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw new Error('تعذّر تحميل vault.json، اختره من الجهاز.');
-  return r.json();
+  for(const u of ['../vault.json','https://abadawigit.github.io/lunar-ads-plan/vault.json']){
+    try{const r=await fetch(u+'?'+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
+  }
+  throw new Error('تعذّر تحميل vault.json، اختره من الجهاز.');
 }
 async function keyFor(vault){
   const pw=$('pw').value;if(!pw)throw new Error('اكتب كلمة المرور.');
